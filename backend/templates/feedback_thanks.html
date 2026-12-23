@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Thank you{% endblock %}
+{% block content %}
+<h1>Thank you, {{ name }}!</h1>
+<p>Your message was received (feedback #{{ count }}):</p>
+<blockquote>{{ message }}</blockquote>
+<p><a href="/feedback">Send another</a></p>
+{% endblock %}

@@ -1,0 +1,303 @@
+{
+  "generated": "2026-12-22 15:52:36",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v4990-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "rules": 30
+  },
+  "detection": {
+    "overall": {
+      "malicious": 87,
+      "benign": 63,
+      "true_positives": 82,
+      "false_negatives": 5,
+      "false_positives": 0,
+      "true_negatives": 63,
+      "detection_rate": 0.9425,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "accuracy": 0.9667
+    },
+    "per_category": {
+      "Cross-Site Scripting": {
+        "payloads": 42,
+        "blocked": 40,
+        "detection_rate": 0.9524
+      },
+      "SQL Injection": {
+        "payloads": 45,
+        "blocked": 42,
+        "detection_rate": 0.9333
+      }
+    },
+    "missed_attacks": [
+      {
+        "category": "SQL Injection",
+        "location": "json",
+        "payload": "1' AND @@version--"
+      },
+      {
+        "category": "SQL Injection",
+        "location": "json",
+        "payload": "1'-'"
+      },
+      {
+        "category": "SQL Injection",
+        "location": "json",
+        "payload": "1 AND 3>2"
+      },
+      {
+        "category": "Cross-Site Scripting",
+        "location": "query",
+        "payload": "<link rel=import href=//evil.example>"
+      },
+      {
+        "category": "Cross-Site Scripting",
+        "location": "form",
+        "payload": "{{constructor.constructor('alert(1)')()}}"
+      }
+    ],
+    "false_positives": [],
+    "non_200_benign": []
+  },
+  "smuggling": {
+    "cases": [
+      {
+        "case": "CL + TE together (CL.TE / TE.CL)",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Two different Content-Length",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Obfuscated TE 'chunked, identity'",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "TE with space before colon",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Duplicate Transfer-Encoding",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Invalid Content-Length '+5'",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Obsolete line folding",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Bare LF line ending",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "TE in HTTP/1.0",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Malformed chunk size",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Malformed request line",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Missing Host (HTTP/1.1)",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Duplicate Host",
+        "expected": 400,
+        "got": 400,
+        "pass": true
+      },
+      {
+        "case": "Unsupported HTTP version",
+        "expected": 505,
+        "got": 505,
+        "pass": true
+      },
+      {
+        "case": "Valid chunked request (must PASS)",
+        "expected": 200,
+        "got": 200,
+        "pass": true
+      }
+    ],
+    "passed": 15,
+    "total": 15
+  },
+  "latency": {
+    "requests_each": 200,
+    "path": "/search?q=mouse",
+    "unexpected_status_codes": 0,
+    "direct_backend": {
+      "n": 200,
+      "mean_ms": 1.474,
+      "median_ms": 1.497,
+      "p95_ms": 1.699,
+      "p99_ms": 1.875,
+      "min_ms": 1.124,
+      "max_ms": 1.932
+    },
+    "through_proxy": {
+      "n": 200,
+      "mean_ms": 2.256,
+      "median_ms": 2.268,
+      "p95_ms": 2.669,
+      "p99_ms": 2.861,
+      "min_ms": 1.702,
+      "max_ms": 4.611
+    },
+    "blocked_by_proxy": {
+      "n": 200,
+      "mean_ms": 1.414,
+      "median_ms": 1.419,
+      "p95_ms": 1.727,
+      "p99_ms": 1.899,
+      "min_ms": 0.981,
+      "max_ms": 1.962
+    },
+    "proxy_added_latency_mean_ms": 0.782,
+    "proxy_added_latency_median_ms": 0.771
+  },
+  "throughput": {
+    "direct_backend": {
+      "requests": 400,
+      "concurrent_clients": 10,
+      "seconds": 0.417,
+      "requests_per_second": 958.5,
+      "successful": 400,
+      "failed": 0
+    },
+    "through_proxy": {
+      "requests": 400,
+      "concurrent_clients": 10,
+      "seconds": 0.585,
+      "requests_per_second": 683.4,
+      "successful": 400,
+      "failed": 0
+    },
+    "throughput_reduction_percent": 28.7
+  },
+  "proxy_stats": {
+    "status": "running",
+    "mode": "block",
+    "listen": "127.0.0.1:18080",
+    "backend": "http://127.0.0.1:18000",
+    "uptime_seconds": 2.6,
+    "requests_processed": 986,
+    "allowed": 690,
+    "malicious_detected": 282,
+    "malicious_blocked": 282,
+    "rejected_protocol_violations": 14,
+    "rejected_policy": 0,
+    "started_at": 1797947553.8678343,
+    "backend_errors": 0,
+    "detections_by_category": {
+      "SQL Injection": 242,
+      "Cross-Site Scripting": 40,
+      "HTTP Request Smuggling": 11,
+      "Protocol Violation": 3
+    },
+    "avg_total_handling_ms": 3.489,
+    "avg_backend_time_ms": 4.063,
+    "avg_proxy_overhead_ms": 0.754,
+    "requests_forwarded": 690,
+    "rules": {
+      "active_rule_ids": [
+        "SQLI-001",
+        "SQLI-002",
+        "SQLI-003",
+        "SQLI-004",
+        "SQLI-005",
+        "SQLI-006",
+        "SQLI-007",
+        "SQLI-008",
+        "SQLI-009",
+        "SQLI-010",
+        "SQLI-011",
+        "SQLI-012",
+        "SQLI-013",
+        "SQLI-014",
+        "SQLI-015",
+        "SQLI-016",
+        "XSS-001",
+        "XSS-002",
+        "XSS-003",
+        "XSS-004",
+        "XSS-005",
+        "XSS-014",
+        "XSS-006",
+        "XSS-007",
+        "XSS-008",
+        "XSS-009",
+        "XSS-010",
+        "XSS-011",
+        "XSS-012",
+        "XSS-013"
+      ],
+      "active_rules": 30,
+      "categories": {
+        "sqli": {
+          "name": "SQL Injection",
+          "threshold": 5,
+          "enabled": true
+        },
+        "xss": {
+          "name": "Cross-Site Scripting",
+          "threshold": 5,
+          "enabled": true
+        }
+      },
+      "loaded_at": 1797947553.8671439,
+      "reload_error": null,
+      "rules_path": "/home/claude/WAF_Project/config/rules.json"
+    },
+    "audit_log": {
+      "queued": 986,
+      "written": 986,
+      "dropped": 0,
+      "pending": 0,
+      "file": "/home/claude/WAF_Project/logs/evaluation_audit.log"
+    }
+  },
+  "audit_log": {
+    "file": "logs/evaluation_audit.log",
+    "records": 986,
+    "by_decision": {
+      "allow": 690,
+      "block": 282,
+      "reject": 14
+    }
+  }
+}

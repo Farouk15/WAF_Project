@@ -1,0 +1,362 @@
+{
+  "_comment": "Detection rules for the Application-Layer Firewall. Each matched rule adds its score to its category for that input value. A request is flagged when one category reaches its threshold. 'forms' says which canonical form(s) the regex runs on: normalized (decoded, lower-case, whitespace collapsed), no_comments (normalized with /*...*/ comments removed), compact (normalized with ALL whitespace removed). Patterns are Python regular expressions, matched case-insensitively.",
+  "version": 1,
+  "categories": {
+    "sqli": {
+      "name": "SQL Injection",
+      "enabled": true,
+      "threshold": 5
+    },
+    "xss": {
+      "name": "Cross-Site Scripting",
+      "enabled": true,
+      "threshold": 5
+    }
+  },
+  "rules": [
+    {
+      "id": "SQLI-001",
+      "category": "sqli",
+      "description": "UNION-based injection: UNION [ALL|DISTINCT] SELECT",
+      "pattern": "\\bunion(?:\\s+(?:all|distinct))?\\s*\\(?\\s*select\\b",
+      "score": 6,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-002",
+      "category": "sqli",
+      "description": "Boolean-based injection: quote break-out followed by OR/AND comparison (e.g. ' OR '1'='1)",
+      "pattern": "['\\\"`]\\s*\\)*\\s*(?:or|and|xor|\\|\\||&&)\\s*\\(*\\s*['\\\"`]?[\\w@.\\-]*['\\\"`]?\\s*(?:=|<>|!=|<=>|>=|<=|>|<|\\blike\\b|\\bis\\b|\\bin\\s*\\(|\\bbetween\\b)",
+      "score": 6,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-003",
+      "category": "sqli",
+      "description": "Boolean-based injection: numeric tautology (e.g. OR 1=1)",
+      "pattern": "\\b(?:or|and|xor)\\s+\\(?\\s*(\\d+)\\s*=\\s*\\1\\b",
+      "score": 6,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-004",
+      "category": "sqli",
+      "description": "Boolean-based injection: quote break-out followed by OR TRUE / OR <number>",
+      "pattern": "['\\\"`]\\s*\\)*\\s*(?:or|\\|\\|)\\s+(?:true|not\\s+false|\\d+)\\b",
+      "score": 5,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-005",
+      "category": "sqli",
+      "description": "Authentication bypass: quote break-out followed by SQL comment (e.g. admin'--)",
+      "pattern": "['\\\"`]\\s*\\)*\\s*(?:--(?:\\s|-|$)|#\\s*$|/\\*|;\\s*--)",
+      "score": 5,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-006",
+      "category": "sqli",
+      "description": "Stacked query: ; followed by a destructive SQL statement",
+      "pattern": ";\\s*(?:drop\\s+(?:table|database)|delete\\s+from|insert\\s+into|update\\s+\\w+\\s+set|truncate\\s+table|alter\\s+table|create\\s+(?:table|user)|exec(?:ute)?\\s|shutdown\\b|declare\\s+@)",
+      "score": 6,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-007",
+      "category": "sqli",
+      "description": "Time-based blind injection function (SLEEP, BENCHMARK, PG_SLEEP, WAITFOR DELAY)",
+      "pattern": "\\b(?:sleep|pg_sleep|benchmark)\\s*\\(\\s*[\\d']|\\bwaitfor\\s+delay\\s+'",
+      "score": 6,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-008",
+      "category": "sqli",
+      "description": "Dangerous database feature (xp_cmdshell, LOAD_FILE, INTO OUTFILE)",
+      "pattern": "\\bxp_cmdshell\\b|\\bload_file\\s*\\(|\\binto\\s+(?:out|dump)file\\b",
+      "score": 6,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-009",
+      "category": "sqli",
+      "description": "Schema enumeration (information_schema, sysobjects, sqlite_master)",
+      "pattern": "\\binformation_schema\\b|\\bsysobjects\\b|\\bsqlite_master\\b|\\bpg_catalog\\b|\\bmysql\\.user\\b",
+      "score": 5,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-010",
+      "category": "sqli",
+      "description": "Database fingerprinting (@@version, version())",
+      "pattern": "@@version\\b|\\bversion\\s*\\(\\s*\\)",
+      "score": 4,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-011",
+      "category": "sqli",
+      "description": "SELECT ... FROM structure (weak indicator, does not block alone)",
+      "pattern": "\\bselect\\b.{1,100}?\\bfrom\\b",
+      "score": 3,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-012",
+      "category": "sqli",
+      "description": "Data-modification structure (weak indicator)",
+      "pattern": "\\binsert\\s+into\\b.{1,200}?\\bvalues\\b|\\bdelete\\s+from\\b|\\bdrop\\s+(?:table|database)\\b|\\bupdate\\s+\\w+\\s+set\\b",
+      "score": 3,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-013",
+      "category": "sqli",
+      "description": "SQL string/encoding functions often used in injection (weak indicator)",
+      "pattern": "\\b(?:concat|concat_ws|group_concat|char|chr|ascii|substring|substr|mid|hex|unhex|cast|convert)\\s*\\(",
+      "score": 2,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-014",
+      "category": "sqli",
+      "description": "Quote followed by statement terminator (weak indicator)",
+      "pattern": "['\\\"`]\\s*\\)*\\s*;",
+      "score": 2,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-015",
+      "category": "sqli",
+      "description": "Inline SQL comment used for obfuscation (weak indicator)",
+      "pattern": "/\\*.*?\\*/",
+      "score": 2,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SQLI-016",
+      "category": "sqli",
+      "description": "Quote break-out followed by ORDER BY / GROUP BY / HAVING (column enumeration)",
+      "pattern": "['\\\"`]\\s*\\)*\\s*(?:order|group)\\s+by\\s+\\d+|['\\\"`]\\s*\\)*\\s*having\\s+\\d",
+      "score": 5,
+      "forms": [
+        "normalized",
+        "no_comments"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-001",
+      "category": "xss",
+      "description": "<script> tag",
+      "pattern": "<\\s*/?\\s*script\\b",
+      "score": 6,
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-002",
+      "category": "xss",
+      "description": "HTML tag carrying a JavaScript event handler (e.g. <img onerror=...>)",
+      "pattern": "<\\s*[a-z][^>]*?[\\s/\\\"'`]on[a-z]{3,}\\s*=",
+      "score": 6,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-003",
+      "category": "xss",
+      "description": "Attribute break-out followed by an event handler (e.g. \" onmouseover=...)",
+      "pattern": "['\\\"`]\\s*/?\\s*on(?:abort|afterprint|animation\\w*|auxclick|before\\w+|begin|blur|cancel|canplay\\w*|change|click|close|contextmenu|copy|cuechange|cut|dblclick|drag\\w*|drop|durationchange|end|ended|error|finish|focus\\w*|formdata|hashchange|input|invalid|key\\w+|load\\w*|message|mouse\\w+|offline|online|page\\w+|paste|pause|play\\w*|pointer\\w+|popstate|progress|ratechange|repeat|reset|resize|scroll\\w*|search|seek\\w*|select\\w*|show|start|stalled|storage|submit|suspend|timeupdate|toggle|touch\\w+|transition\\w*|unload|volumechange|waiting|wheel)\\s*=",
+      "score": 5,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-004",
+      "category": "xss",
+      "description": "Known JavaScript event handler assignment (weak indicator)",
+      "pattern": "\\bon(?:abort|afterprint|animation\\w*|auxclick|before\\w+|begin|blur|cancel|canplay\\w*|change|click|close|contextmenu|copy|cuechange|cut|dblclick|drag\\w*|drop|durationchange|end|ended|error|finish|focus\\w*|formdata|hashchange|input|invalid|key\\w+|load\\w*|message|mouse\\w+|offline|online|page\\w+|paste|pause|play\\w*|pointer\\w+|popstate|progress|ratechange|repeat|reset|resize|scroll\\w*|search|seek\\w*|select\\w*|show|start|stalled|storage|submit|suspend|timeupdate|toggle|touch\\w+|transition\\w*|unload|volumechange|waiting|wheel)\\s*=",
+      "score": 3,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-005",
+      "category": "xss",
+      "description": "javascript:/vbscript: URL at the start of a value or after = / quote / bracket",
+      "pattern": "(?:^|[\\\"'`=(<>])(?:java|vb|live)script:",
+      "score": 6,
+      "forms": [
+        "compact"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-014",
+      "category": "xss",
+      "description": "javascript:/vbscript: scheme elsewhere in the value (weak indicator)",
+      "pattern": "(?:java|vb|live)script:",
+      "score": 3,
+      "forms": [
+        "compact"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-006",
+      "category": "xss",
+      "description": "data:text/html or data:...;base64 URL",
+      "pattern": "data:(?:text/html|image/svg\\+xml|application/(?:x-)?javascript)",
+      "score": 5,
+      "forms": [
+        "compact"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-007",
+      "category": "xss",
+      "description": "Embedding / framing tag (iframe, object, embed, applet, frame, base)",
+      "pattern": "<\\s*(?:iframe|object|embed|applet|frameset|frame|base)\\b",
+      "score": 5,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-008",
+      "category": "xss",
+      "description": "Active-content tag (svg, math, meta, link, style, form) (weak indicator)",
+      "pattern": "<\\s*(?:svg|math|meta|link|style|form|isindex|template|details|marquee)\\b",
+      "score": 3,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-009",
+      "category": "xss",
+      "description": "JavaScript sink / sensitive DOM access (document.cookie, innerHTML, eval)",
+      "pattern": "document\\s*\\.\\s*(?:cookie|domain|write)|\\.\\s*innerhtml\\s*=|\\bwindow\\s*\\.\\s*location\\b|\\beval\\s*\\(|\\bnew\\s+function\\s*\\(|\\bsettimeout\\s*\\(\\s*['\\\"`]",
+      "score": 4,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-010",
+      "category": "xss",
+      "description": "Common XSS proof-of-concept calls (alert, prompt, confirm) (weak indicator)",
+      "pattern": "\\b(?:alert|prompt|confirm)\\s*(?:\\(|`)",
+      "score": 2,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-011",
+      "category": "xss",
+      "description": "String.fromCharCode / atob obfuscation (weak indicator)",
+      "pattern": "\\bfromcharcode\\s*\\(|\\batob\\s*\\(",
+      "score": 3,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-012",
+      "category": "xss",
+      "description": "CSS expression() / srcdoc= / formaction= injection",
+      "pattern": "\\bexpression\\s*\\(|\\bsrcdoc\\s*=|\\bformaction\\s*=",
+      "score": 4,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "XSS-013",
+      "category": "xss",
+      "description": "Quote/tag break-out followed by a new HTML tag (e.g. \"><img ...)",
+      "pattern": "['\\\"`]\\s*>\\s*<\\s*[a-z]",
+      "score": 3,
+      "forms": [
+        "normalized"
+      ],
+      "enabled": true
+    }
+  ]
+}

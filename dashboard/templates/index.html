@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WAF Console - Application-Layer Firewall</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body data-poll="{{ poll_ms }}">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div><div class="brand-name">WAF Console</div><div class="brand-sub">Application-Layer Firewall</div></div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#overview" data-page="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
+      <a href="#traffic" data-page="traffic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live Traffic</a>
+      <a href="#attacks" data-page="attacks"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg>Attack Detection<span class="count hidden" id="nav-attacks"></span></a>
+      <a href="#performance" data-page="performance"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Performance</a>
+      <a href="#logs" data-page="logs"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Audit Logs</a>
+      <a href="#settings" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; Rules</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div><span>Firewall</span><span id="foot-proxy">-</span></div>
+      <div><span>Backend</span><span id="foot-backend">-</span></div>
+      <div><span>Updated</span><span id="foot-updated">-</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="page-title">Overview</h1><div class="subtitle" id="page-sub">Real-time view of the firewall's decisions</div></div>
+      <div class="spacer"></div>
+      <span class="pill"><span class="dot" id="pill-proxy-dot"></span><span id="pill-proxy">Firewall</span></span>
+      <span class="pill"><span class="dot" id="pill-backend-dot"></span><span id="pill-backend">Backend</span></span>
+      <span class="pill" id="pill-mode">Mode -</span>
+    </header>
+
+    <div class="content">
+      <div class="js-warning" id="js-warning">If this message does not disappear within a few seconds, the dashboard script could not run.
+        Press Ctrl+F5 to reload. If it stays, check the browser console (F12) and <span class="mono">logs\dashboard_console.log</span>.</div>
+      <!-- ================= OVERVIEW ================= -->
+      <section data-section="overview">
+        <div class="grid cards seven">
+          <div class="card blue"><div class="label">Total requests</div><div class="value" id="c-total">0</div><div class="hint" id="c-total-hint">in audit log</div></div>
+          <div class="card green"><div class="label">Allowed</div><div class="value" id="c-allowed">0</div><div class="hint" id="c-allowed-hint">forwarded to backend</div></div>
+          <div class="card red"><div class="label">Blocked</div><div class="value" id="c-blocked">0</div><div class="hint" id="c-blocked-hint">403 attacks + 4xx rejected</div></div>
+          <div class="card rose"><div class="label">SQL injection attempts</div><div class="value" id="c-sqli">0</div><div class="hint">detected requests</div></div>
+          <div class="card amber"><div class="label">XSS attempts</div><div class="value" id="c-xss">0</div><div class="hint">detected requests</div></div>
+          <div class="card violet"><div class="label">Other suspicious</div><div class="value" id="c-other">0</div><div class="hint">smuggling, malformed, evasion, policy</div></div>
+          <div class="card" id="c-status-card"><div class="label">Firewall status</div><div class="value sm" id="c-status">-</div><div class="hint" id="c-status-hint">-</div></div>
+        </div>
+        <p class="note mt hidden" id="test-note"></p>
+
+        <div class="grid cols-2 mt">
+          <div class="panel">
+            <div class="panel-head"><h2>Traffic - last 5 minutes</h2><span class="meta" id="rps-now"></span><div class="spacer"></div>
+              <div class="legend"><span><i class="sw-green"></i>Allowed</span><span><i class="sw-red"></i>Blocked</span><span><i class="sw-amber"></i>Other</span></div></div>
+            <div class="panel-body"><svg class="chart" id="chart-timeline" viewBox="0 0 640 220"></svg></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Detections by type</h2></div>
+            <div class="panel-body" id="ov-categories"></div>
+          </div>
+        </div>
+
+        <div class="panel mt">
+          <div class="panel-head"><h2>Recent blocked attacks</h2><div class="spacer"></div><a class="btn small" href="#attacks">View all</a></div>
+          <div class="panel-body flush"><div class="table-wrap"><table><thead><tr><th>Time</th><th>Method</th><th>URL</th><th>Attack type</th><th>Decision</th><th>Status</th></tr></thead><tbody id="ov-recent"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <!-- ================= LIVE TRAFFIC ================= -->
+      <section data-section="traffic" class="hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <input class="input search" id="tr-q" placeholder="Search URL, IP, request ID, rule, payload...">
+            <select class="input" id="tr-decision">
+              <option value="">All decisions</option><option value="allow">Allowed</option><option value="denied">Blocked (all)</option>
+              <option value="block">Blocked - attack (403)</option><option value="reject">Rejected - protocol (4xx)</option>
+              <option value="monitor">Detected - monitor mode</option><option value="error">Backend error</option>
+            </select>
+            <select class="input" id="tr-category">
+              <option value="">All attack types</option><option value="attack">Any attack</option><option value="none">No attack</option>
+              <option value="sqli">SQL Injection</option><option value="xss">Cross-Site Scripting</option>
+              <option value="smuggling">Request Smuggling</option><option value="protocol">Malformed request</option>
+              <option value="evasion">Encoding evasion</option><option value="policy">Policy (method)</option>
+            </select>
+            <select class="input" id="tr-source">
+              <option value="">All sources</option><option value="real">Real traffic only</option><option value="test">Built-in tests only</option>
+            </select>
+            <button class="btn" id="tr-pause">Pause</button>
+            <button class="btn" id="tr-clear">Clear filters</button>
+            <div class="spacer"></div>
+            <span class="note" id="tr-count"></span>
+          </div>
+          <div class="table-wrap tall">
+            <table><thead><tr><th>Time</th><th>Client</th><th>Method</th><th>URL</th><th>Attack type</th><th>Decision</th><th>Status</th><th class="num">Latency</th></tr></thead>
+              <tbody id="tr-body"></tbody></table>
+            <div class="empty hidden" id="tr-empty">No requests match. Browse <a id="tr-site-link" href="#" target="_blank" rel="noopener">the protected site</a> to generate traffic.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ATTACKS ================= -->
+      <section data-section="attacks" class="hidden">
+        <div class="grid cards six">
+          <div class="card rose"><div class="label">SQL injection</div><div class="value" id="a-sqli">0</div></div>
+          <div class="card amber"><div class="label">Cross-site scripting</div><div class="value" id="a-xss">0</div></div>
+          <div class="card violet"><div class="label">Request smuggling</div><div class="value" id="a-smuggling">0</div></div>
+          <div class="card red"><div class="label">Malformed HTTP</div><div class="value" id="a-protocol">0</div></div>
+          <div class="card amber"><div class="label">Encoding evasion</div><div class="value" id="a-evasion">0</div></div>
+          <div class="card"><div class="label">Policy violations</div><div class="value" id="a-policy">0</div><div class="hint">e.g. 405 method</div></div>
+        </div>
+
+        <div class="grid cols-2e mt">
+          <div class="panel">
+            <div class="panel-head"><h2>Most frequently triggered rules</h2><span class="meta">in detected attacks</span></div>
+            <div class="panel-body" id="a-rules"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Detection test (live firewall)</h2><div class="spacer"></div><button class="btn primary small" id="det-run">Run detection test</button></div>
+            <div class="panel-body">
+              <p class="note">Sends the labelled dataset (<span class="mono">evaluation/dataset.json</span>: attacks and tricky benign inputs) through the running firewall and measures detection rate and false-positive rate. These requests appear in Live Traffic as built-in test traffic.</p>
+              <div class="progress hidden" id="det-progress"><div></div></div>
+              <div id="det-result"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mt">
+          <div class="panel-head"><h2>Recent blocked attacks</h2></div>
+          <div class="panel-body flush"><div class="table-wrap"><table><thead><tr><th>Time</th><th>Client</th><th>Method</th><th>URL</th><th>Attack type</th><th>Rules</th><th>Decision</th></tr></thead><tbody id="a-recent"></tbody></table></div></div>
+        </div>
+        <div class="panel mt">
+          <div class="panel-head"><h2>Malformed requests &amp; smuggling attempts</h2><span class="meta">rejected before inspection, connection closed</span></div>
+          <div class="panel-body flush"><div class="table-wrap"><table><thead><tr><th>Time</th><th>Client</th><th>Request line</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead><tbody id="a-protocol-list"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <!-- ================= PERFORMANCE ================= -->
+      <section data-section="performance" class="hidden">
+        <div class="grid cards five">
+          <div class="card blue"><div class="label">Avg handling latency</div><div class="value" id="p-avg">-</div><div class="hint">all requests, measured in proxy</div></div>
+          <div class="card amber"><div class="label">Added proxy latency</div><div class="value" id="p-overhead">-</div><div class="hint">avg time inside proxy (excl. backend)</div></div>
+          <div class="card"><div class="label">Min / max latency</div><div class="value sm" id="p-minmax">-</div><div class="hint">all requests</div></div>
+          <div class="card green"><div class="label">Requests / second</div><div class="value" id="p-rps">-</div><div class="hint" id="p-rps-hint">last 10 s</div></div>
+          <div class="card"><div class="label">Total processed</div><div class="value" id="p-total">0</div><div class="hint" id="p-forwarded">-</div></div>
+        </div>
+
+        <div class="grid cols-2e mt">
+          <div class="panel">
+            <div class="panel-head"><h2>Latency of recent forwarded requests</h2><div class="spacer"></div>
+              <div class="legend"><span><i class="sw-blue"></i>Total (proxy)</span><span><i class="sw-green"></i>Backend</span></div></div>
+            <div class="panel-body"><svg class="chart" id="chart-latency" viewBox="0 0 640 220"></svg></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Requests per 5 s</h2></div>
+            <div class="panel-body"><svg class="chart" id="chart-rps" viewBox="0 0 640 220"></svg></div>
+          </div>
+        </div>
+
+        <div class="panel mt">
+          <div class="panel-head"><h2>Benchmark: direct backend vs. through the firewall</h2></div>
+          <div class="toolbar">
+            <label class="field">Latency requests (each)<input class="input num" type="number" id="b-lat" value="100" min="5" max="5000"></label>
+            <label class="field">Throughput requests<input class="input num" type="number" id="b-thr" value="300" min="10" max="5000"></label>
+            <label class="field">Concurrent clients<input class="input num" type="number" id="b-conc" value="10" min="1" max="50"></label>
+            <button class="btn primary end" id="b-run">Run benchmark</button>
+            <div class="grow end"><div class="progress hidden" id="b-progress"><div></div></div><div class="note" id="b-phase"></div></div>
+          </div>
+          <div class="panel-body">
+            <div id="b-result"><div class="empty">No benchmark yet. Click "Run benchmark" to measure real latency and throughput (the firewall and backend must be running).</div></div>
+          </div>
+        </div>
+
+        <div class="grid cols-2e mt">
+          <div class="panel">
+            <div class="panel-head"><h2>Benchmark history</h2></div>
+            <div class="panel-body flush"><div class="table-wrap"><table><thead><tr><th>Run at</th><th class="num">Direct ms</th><th class="num">Proxy ms</th><th class="num">Added ms</th><th class="num">Direct req/s</th><th class="num">Proxy req/s</th></tr></thead><tbody id="b-history"></tbody></table></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Last full evaluation report</h2><span class="meta">evaluation/run_evaluation.py</span></div>
+            <div class="panel-body" id="ev-report"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LOGS ================= -->
+      <section data-section="logs" class="hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <input class="input search" id="lg-q" placeholder="Search logs...">
+            <select class="input" id="lg-decision">
+              <option value="">All decisions</option><option value="allow">Allowed</option><option value="denied">Blocked (all)</option>
+              <option value="block">Blocked - attack</option><option value="reject">Rejected - protocol</option><option value="monitor">Monitor</option><option value="error">Error</option>
+            </select>
+            <select class="input" id="lg-category">
+              <option value="">All categories</option><option value="attack">Any attack</option><option value="none">No attack</option>
+              <option value="sqli">SQL Injection</option><option value="xss">Cross-Site Scripting</option><option value="smuggling">Request Smuggling</option>
+              <option value="protocol">Malformed request</option><option value="evasion">Encoding evasion</option><option value="policy">Policy</option>
+            </select>
+            <select class="input" id="lg-size"><option>25</option><option selected>50</option><option>100</option><option>250</option></select>
+            <button class="btn" id="lg-clear">Clear filters</button>
+            <div class="spacer"></div>
+            <a class="btn" id="lg-export" href="/api/logs/export">Export filtered (.json)</a>
+            <a class="btn primary" href="/api/logs/download">Download audit log (.jsonl)</a>
+          </div>
+          <div class="toolbar slim">
+            <span class="note" id="lg-file"></span><div class="spacer"></div>
+            <button class="btn small" id="lg-prev">Previous</button><span class="note" id="lg-page"></span><button class="btn small" id="lg-next">Next</button>
+          </div>
+          <div class="table-wrap tall2">
+            <table><thead><tr><th>Timestamp</th><th>Request ID</th><th>Client IP</th><th>Method</th><th>Path</th><th>Detection</th><th>Category</th><th>Decision</th><th>Status</th></tr></thead>
+              <tbody id="lg-body"></tbody></table>
+            <div class="empty hidden" id="lg-empty">No log entries match.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section data-section="settings" class="hidden">
+        <div class="grid cols-3">
+          <div class="panel"><div class="panel-head"><h2>Firewall</h2><div class="spacer"></div><span class="pill"><span class="dot" id="s-proxy-dot"></span><span id="s-proxy-state">-</span></span></div><div class="panel-body"><dl class="kv" id="s-proxy"></dl></div></div>
+          <div class="panel"><div class="panel-head"><h2>Backend application</h2><div class="spacer"></div><span class="pill"><span class="dot" id="s-backend-dot"></span><span id="s-backend-state">-</span></span></div><div class="panel-body"><dl class="kv" id="s-backend"></dl></div></div>
+          <div class="panel"><div class="panel-head"><h2>Audit log</h2></div><div class="panel-body"><dl class="kv" id="s-log"></dl></div></div>
+        </div>
+        <p class="note mt">Starting and stopping the firewall is done from its terminal (<span class="mono">python main.py</span>) or with <span class="mono">python start_all.py</span>. The dashboard is a separate process, so it reports the firewall's state but does not control the process itself.</p>
+
+        <div class="panel mt">
+          <div class="panel-head"><h2>Security configuration</h2><span class="meta">config/config.json (read-only here)</span></div>
+          <div class="panel-body"><dl class="kv" id="s-config"></dl></div>
+        </div>
+
+        <div class="panel mt">
+          <div class="panel-head"><h2>Detection rules</h2><span class="meta" id="r-meta"></span><div class="spacer"></div>
+            <select class="input" id="r-filter"><option value="">All categories</option><option value="sqli">SQL Injection</option><option value="xss">Cross-Site Scripting</option></select>
+            <button class="btn" id="r-clear-all">Clear all dashboard filters</button></div>
+          <div class="panel-body nobottom"><p class="note">Turning a rule off writes <span class="mono">config/rules.json</span>; the running firewall reloads it within a few seconds (no restart). The "Loaded" column shows what the firewall is actually using. Scores add up per input value; a category is detected at its threshold.</p><p class="note warn hidden" id="r-error"></p></div>
+          <div class="panel-body flush"><div class="table-wrap free"><table><thead><tr><th>Enabled</th><th>Rule</th><th>Category</th><th>Description</th><th class="num">Score</th><th class="num">Hits</th><th>Loaded</th></tr></thead><tbody id="r-body"></tbody></table></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal-back hidden" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="panel-head"><h2 id="modal-title">Request details</h2><div class="spacer"></div><button class="btn small" id="modal-close">Close</button></div>
+    <div class="panel-body" id="modal-body"></div>
+  </div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>

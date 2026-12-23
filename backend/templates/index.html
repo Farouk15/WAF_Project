@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Welcome to the Demo Shop</h1>
+<p>This small Flask application sits <em>behind</em> the Application-Layer Firewall.
+   Every request you send on port 8080 is inspected before it gets here.</p>
+
+<h2>Search products</h2>
+<form action="/search" method="get">
+  <input type="text" name="q" placeholder="e.g. keyboard" size="40">
+  <button type="submit">Search</button>
+</form>
+
+<h2>Safe reflection demo</h2>
+<form action="/echo" method="get">
+  <input type="text" name="msg" placeholder="Type a message to echo back" size="40">
+  <button type="submit">Echo</button>
+</form>
+
+<h2>Leave feedback</h2>
+<p><a href="/feedback">Open the feedback form</a></p>
+{% endblock %}

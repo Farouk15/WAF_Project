@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Echo{% endblock %}
+{% block content %}
+<h1>Echo</h1>
+<p>You said: <span id="echo">{{ msg }}</span></p>
+<p class="note">The value above is HTML-escaped by Jinja2, so even if the firewall missed a payload it would be shown as text, not executed (defence in depth).</p>
+{% endblock %}

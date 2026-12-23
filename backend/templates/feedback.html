@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Feedback{% endblock %}
+{% block content %}
+<h1>Feedback</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form action="/feedback" method="post">
+  <p><label>Name<br><input type="text" name="name" size="40" maxlength="100"></label></p>
+  <p><label>Message<br><textarea name="message" rows="5" cols="50" maxlength="2000"></textarea></label></p>
+  <button type="submit">Send feedback</button>
+</form>
+{% endblock %}
